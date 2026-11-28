@@ -1,0 +1,56 @@
+AI STUDENT STUDY ASSISTANT
+Generated Study Materials
+============================================================
+
+Exported: 2026-11-28 17:42:23
+
+Notice: AI-generated information may contain errors. Verify important academic information.
+
+============================================================
+Response 1
+Date: 2026-11-28 17:39:52
+Feature: Question
+
+Student Input:
+What is the difference between a primary key and a foreign key in SQL? Provide a simple example.
+
+AI Response:
+In SQL, a primary key and a foreign key serve different purposes and are used in different scenarios.
+
+**Primary Key (PK)**:
+
+A primary key is a unique identifier for a table that uniquely identifies each record in the table. It is a composite of one or more columns and is used to enforce data integrity by preventing duplicate values and ensuring that each record is unique.
+
+**Foreign Key (FK)**:
+
+A foreign key is a column or set of columns in a table that references the primary key of another table. It is used to establish a relationship between two tables and enforce referential integrity by preventing orphaned records (records with no matching primary key in the referenced table).
+
+Here's a simple example to illustrate the difference:
+
+Suppose we have two tables: `Customers` and `Orders`.
+
+**Customers Table**
+
+| CustomerID (PK) | Name | Address |
+| --- | --- | --- |
+| 1 | John Smith | 123 Main St |
+| 2 | Jane Doe | 456 Elm St |
+| 3 | Bob Brown | 789 Oak St |
+
+**Orders Table**
+
+| OrderID (PK) | CustomerID (FK) | OrderDate |
+| --- | --- | --- |
+| 101 | 1 | 2022-01-01 |
+| 102 | 1 | 2022-01-15 |
+| 103 | 2 | 2022-02-01 |
+
+In this example:
+
+* `CustomerID` is a primary key in the `Customers` table, ensuring that each customer is unique.
+* `CustomerID` is also a foreign key in the `Orders` table, referencing the `CustomerID` primary key in the `Customers` table. This establishes a relationship between the two tables, ensuring that each order is associated with a valid customer.
+
+When you update the `CustomerID` value in the `Customers` table, you need to update the `Orders` table to reflect the change, ensuring that the foreign key constraint is maintained. Similarly, when you delete a customer record, you need to delete all associated order records to maintain referential integrity.
+
+I hope this example helps clarify the difference between primary keys and foreign keys!
+

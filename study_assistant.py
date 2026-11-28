@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import scrolledtext
+from tkinter import scrolledtext, filedialog, messagebox
 from datetime import datetime
 import threading
 import ollama
@@ -8,7 +8,10 @@ import ollama
 # Student: Brice Nyindie Djiwa
 # Project: AI-Powered Student Study Assistant
 # AI Model: Ollama Llama 3.2
-# Version: 1.6
+# Version: 1.7
+
+# Store completed study responses
+saved_responses = []
 
 
 # Get an AI-generated response
@@ -129,30 +132,26 @@ def get_answer(question, mode):
     else:
         user_prompt = question
 
-    try:
-        response = ollama.chat(
-            model="llama3.2:3b",
-            messages=[
-                {
-                    "role": "system",
-                    "content": system_prompt
-                },
-                {
-                    "role": "user",
-                    "content": user_prompt
-                }
-            ]
-        )
+    response = ollama.chat(
+        model="llama3.2:3b",
+        messages=[
+            {
+                "role": "system",
+                "content": system_prompt
+            },
+            {
+                "role": "user",
+                "content": user_prompt
+            }
+        ]
+    )
 
-        return response["message"]["content"]
+    answer = response["message"]["content"]
 
-    except Exception as error:
-        return (
-            "Unable to connect to the AI model.\n"
-            "Make sure Ollama is running and "
-            "Llama 3.2 is installed.\n\n"
-            f"Error: {error}"
-        )
+    if not answer.strip():
+        raise ValueError("The AI model returned an empty response.")
+
+    return answer
 
 
 # Enable or disable application controls
@@ -163,12 +162,13 @@ def set_controls(state):
     flashcard_button.config(state=state)
     summary_button.config(state=state)
     recommendation_button.config(state=state)
+    save_button.config(state=state)
     clear_button.config(state=state)
     entry.config(state=state)
 
 
 # Display the AI-generated response
-def display_answer(answer):
+def display_answer(question, mode, answer, success):
     chat_box.config(state=tk.NORMAL)
 
     chat_box.insert(
@@ -179,14 +179,44 @@ def display_answer(answer):
     chat_box.see(tk.END)
     chat_box.config(state=tk.DISABLED)
 
+    # Store only successfully generated responses
+    if success:
+        saved_responses.append({
+            "timestamp": datetime.now().strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "mode": mode,
+            "question": question,
+            "answer": answer
+        })
+
     set_controls(tk.NORMAL)
     entry.focus_set()
 
 
 # Process requests in a background thread
 def process_question(question, mode):
-    answer = get_answer(question, mode)
-    root.after(0, display_answer, answer)
+    try:
+        answer = get_answer(question, mode)
+        success = True
+
+    except Exception as error:
+        answer = (
+            "Unable to generate an AI response.\n"
+            "Make sure Ollama is running and "
+            "Llama 3.2 is installed.\n\n"
+            f"Error: {error}"
+        )
+        success = False
+
+    root.after(
+        0,
+        display_answer,
+        question,
+        mode,
+        answer,
+        success
+    )
 
 
 # Handle student requests
@@ -269,8 +299,109 @@ def generate_recommendations():
     submit_request("Learning Recommendations")
 
 
+# Save generated study materials
+def save_responses():
+    if not saved_responses:
+        messagebox.showwarning(
+            "No Responses",
+            "There are no generated responses to save. "
+            "Please generate study material first."
+        )
+        return
+
+    default_filename = (
+        "study_materials_"
+        + datetime.now().strftime("%Y%m%d_%H%M%S")
+        + ".txt"
+    )
+
+    file_path = filedialog.asksaveasfilename(
+        title="Save Study Materials",
+        defaultextension=".txt",
+        initialfile=default_filename,
+        filetypes=[
+            ("Text Files", "*.txt"),
+            ("All Files", "*.*")
+        ]
+    )
+
+    # Handle cancellation
+    if not file_path:
+        return
+
+    try:
+        with open(file_path, "w", encoding="utf-8") as file:
+            file.write(
+                "AI STUDENT STUDY ASSISTANT\n"
+                "Generated Study Materials\n"
+            )
+
+            file.write("=" * 60 + "\n\n")
+
+            file.write(
+                "Exported: "
+                + datetime.now().strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                )
+                + "\n\n"
+            )
+
+            file.write(
+                "Notice: AI-generated information may "
+                "contain errors. Verify important "
+                "academic information.\n\n"
+            )
+
+            for number, response in enumerate(
+                saved_responses, start=1
+            ):
+                file.write("=" * 60 + "\n")
+                file.write(f"Response {number}\n")
+                file.write(
+                    f"Date: {response['timestamp']}\n"
+                )
+                file.write(
+                    f"Feature: {response['mode']}\n\n"
+                )
+                file.write(
+                    f"Student Input:\n"
+                    f"{response['question']}\n\n"
+                )
+                file.write(
+                    f"AI Response:\n"
+                    f"{response['answer']}\n\n"
+                )
+
+        messagebox.showinfo(
+            "Save Successful",
+            "Your study materials have been saved "
+            "successfully.\n\n"
+            f"Location:\n{file_path}"
+        )
+
+    except (OSError, UnicodeError) as error:
+        messagebox.showerror(
+            "Save Error",
+            "Unable to save the study materials.\n\n"
+            f"Error: {error}"
+        )
+
+
 # Clear the conversation
 def clear_chat():
+    if saved_responses:
+        confirm = messagebox.askyesno(
+            "Clear Chat",
+            "This will clear the current conversation "
+            "and its unsaved responses.\n\n"
+            "Do you want to continue?"
+        )
+
+        if not confirm:
+            return
+
+    saved_responses.clear()
+
     chat_box.config(state=tk.NORMAL)
     chat_box.delete("1.0", tk.END)
 
@@ -466,6 +597,21 @@ recommendation_button = tk.Button(
 recommendation_button.grid(row=1, column=2, padx=5, pady=5)
 
 
+# Save Responses button
+save_button = tk.Button(
+    button_frame,
+    text="Save Responses",
+    command=save_responses,
+    bg="#334155",
+    fg="white",
+    font=("Arial", 11, "bold"),
+    padx=12,
+    pady=6
+)
+
+save_button.grid(row=2, column=0, padx=5, pady=5)
+
+
 # Clear Chat button
 clear_button = tk.Button(
     button_frame,
@@ -476,13 +622,7 @@ clear_button = tk.Button(
     pady=6
 )
 
-clear_button.grid(
-    row=2,
-    column=0,
-    columnspan=3,
-    padx=5,
-    pady=5
-)
+clear_button.grid(row=2, column=2, padx=5, pady=5)
 
 
 # AI accuracy notice
