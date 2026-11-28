@@ -1,13 +1,14 @@
-
 import tkinter as tk
 from tkinter import scrolledtext
 from datetime import datetime
 import threading
 import ollama
 
-# COSC 4272 - AI Study Assistant
+# AI-Assisted Software Development Project
 # Student: Brice Nyindie Djiwa
+# Project: AI-Powered Student Study Assistant
 # AI Model: Ollama Llama 3.2
+# Version: 1.1
 
 
 # Get an AI-generated answer
@@ -24,11 +25,17 @@ def get_answer(question):
                 {
                     "role": "system",
                     "content": (
-                        "You are a helpful Computer Science "
-                        "Study Assistant. Explain programming, "
-                        "networking, databases, cybersecurity, "
-                        "and artificial intelligence clearly. "
-                        "Provide examples when useful."
+                        "You are a helpful Computer Science Study Assistant. "
+                        "Explain programming, networking, databases, "
+                        "cybersecurity, and artificial intelligence clearly. "
+                        "Prioritize factual and technical accuracy. "
+                        "Check technical definitions and protocol details. "
+                        "Provide simple explanations and practical examples. "
+                        "Use step-by-step explanations when appropriate. "
+                        "If you are uncertain, acknowledge your uncertainty "
+                        "instead of inventing information. "
+                        "Encourage students to verify important information "
+                        "using reliable academic sources."
                     )
                 },
                 {
@@ -131,7 +138,7 @@ def clear_chat():
 # Create the main application window
 root = tk.Tk()
 
-root.title("AI Study Assistant - COSC 4272")
+root.title("AI-Powered Student Study Assistant")
 root.geometry("750x550")
 root.configure(bg="#edf2f7")
 
