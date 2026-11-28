@@ -8,7 +8,7 @@ import ollama
 # Student: Brice Nyindie Djiwa
 # Project: AI-Powered Student Study Assistant
 # AI Model: Ollama Llama 3.2
-# Version: 1.2
+# Version: 1.3
 
 
 # Get an AI-generated response
@@ -32,7 +32,7 @@ def get_answer(question, mode):
         "using reliable academic sources."
     )
 
-    # Select the appropriate prompt
+    # Study Guide Generator
     if mode == "Study Guide":
         user_prompt = (
             f"Create a structured study guide about {question}.\n"
@@ -45,6 +45,23 @@ def get_answer(question, mode):
             "6. Summary\n"
             "Use clear and beginner-friendly language."
         )
+
+    # Quiz Generator
+    elif mode == "Quiz":
+        user_prompt = (
+            f"Create a multiple-choice quiz about {question}.\n"
+            "Follow these requirements:\n"
+            "1. Generate exactly five questions.\n"
+            "2. Provide four choices for each question: A, B, C, D.\n"
+            "3. Each question must have only one correct answer.\n"
+            "4. Do not reveal answers immediately after questions.\n"
+            "5. Provide a separate answer key at the end.\n"
+            "6. Explain why each correct answer is correct.\n"
+            "7. Check the technical accuracy of every answer.\n"
+            "Use beginner-friendly language."
+        )
+
+    # Standard Question and Answer
     else:
         user_prompt = question
 
@@ -86,17 +103,11 @@ def display_answer(answer):
     chat_box.see(tk.END)
     chat_box.config(state=tk.DISABLED)
 
-    ask_button.config(
-        text="Ask Question",
-        state=tk.NORMAL
-    )
-
-    guide_button.config(
-        text="Generate Study Guide",
-        state=tk.NORMAL
-    )
-
+    ask_button.config(state=tk.NORMAL)
+    guide_button.config(state=tk.NORMAL)
+    quiz_button.config(state=tk.NORMAL)
     clear_button.config(state=tk.NORMAL)
+
     entry.config(state=tk.NORMAL)
     entry.focus_set()
 
@@ -116,10 +127,12 @@ def submit_request(mode):
 
     if not question:
         chat_box.config(state=tk.NORMAL)
+
         chat_box.insert(
             tk.END,
             "\nPlease enter a question or study topic.\n"
         )
+
         chat_box.see(tk.END)
         chat_box.config(state=tk.DISABLED)
         return
@@ -146,6 +159,7 @@ def submit_request(mode):
 
     ask_button.config(state=tk.DISABLED)
     guide_button.config(state=tk.DISABLED)
+    quiz_button.config(state=tk.DISABLED)
     clear_button.config(state=tk.DISABLED)
 
     worker = threading.Thread(
@@ -157,14 +171,19 @@ def submit_request(mode):
     worker.start()
 
 
-# Handle the Ask Question button
+# Ask Question feature
 def ask_question():
     submit_request("Question")
 
 
-# Handle the Study Guide button
+# Study Guide feature
 def generate_study_guide():
     submit_request("Study Guide")
+
+
+# Quiz Generator feature
+def generate_quiz():
+    submit_request("Quiz")
 
 
 # Clear the conversation
@@ -185,8 +204,8 @@ def clear_chat():
 root = tk.Tk()
 
 root.title("AI-Powered Student Study Assistant")
-root.geometry("850x650")
-root.minsize(650, 450)
+root.geometry("900x650")
+root.minsize(750, 450)
 root.configure(bg="#edf2f7")
 
 
@@ -205,7 +224,7 @@ title.pack(pady=12)
 # Application subtitle
 subtitle = tk.Label(
     root,
-    text="Ask Questions and Generate Study Guides",
+    text="Ask Questions, Generate Study Guides and Quizzes",
     font=("Arial", 12),
     bg="#edf2f7"
 )
@@ -298,6 +317,21 @@ guide_button = tk.Button(
 )
 
 guide_button.pack(side=tk.LEFT, padx=5)
+
+
+# Quiz Generator button
+quiz_button = tk.Button(
+    button_frame,
+    text="Generate Quiz",
+    command=generate_quiz,
+    bg="#7952b3",
+    fg="white",
+    font=("Arial", 11, "bold"),
+    padx=12,
+    pady=6
+)
+
+quiz_button.pack(side=tk.LEFT, padx=5)
 
 
 # Clear Chat button
