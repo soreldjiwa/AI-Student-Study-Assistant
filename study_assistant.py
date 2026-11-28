@@ -8,7 +8,7 @@ import ollama
 # Student: Brice Nyindie Djiwa
 # Project: AI-Powered Student Study Assistant
 # AI Model: Ollama Llama 3.2
-# Version: 1.5
+# Version: 1.6
 
 
 # Get an AI-generated response
@@ -101,6 +101,30 @@ def get_answer(question, mode):
             "END COURSE MATERIAL"
         )
 
+    # Learning Recommendations Generator
+    elif mode == "Learning Recommendations":
+        user_prompt = (
+            "Create a personalized learning plan based on "
+            "the student's information below.\n\n"
+            f"Student information: {question}\n\n"
+            "Include the following sections:\n"
+            "1. Recommended Learning Objectives\n"
+            "2. Prerequisite Knowledge\n"
+            "3. Step-by-Step Study Plan\n"
+            "4. Practical Exercises\n"
+            "5. Recommended Learning Resources\n"
+            "6. Five Self-Assessment Questions\n\n"
+            "Adapt the recommendations to the student's "
+            "stated experience, goals, and available time.\n"
+            "If the student's experience is not provided, "
+            "assume a beginner level and state this assumption.\n"
+            "Provide realistic and achievable study goals.\n"
+            "Recommend reliable academic resources and "
+            "official documentation when appropriate.\n"
+            "Do not invent websites, links, books, or courses.\n"
+            "Use clear and beginner-friendly language."
+        )
+
     # Standard Question and Answer
     else:
         user_prompt = question
@@ -138,6 +162,7 @@ def set_controls(state):
     quiz_button.config(state=state)
     flashcard_button.config(state=state)
     summary_button.config(state=state)
+    recommendation_button.config(state=state)
     clear_button.config(state=state)
     entry.config(state=state)
 
@@ -239,6 +264,11 @@ def summarize_text():
     submit_request("Summary")
 
 
+# Learning Recommendations feature
+def generate_recommendations():
+    submit_request("Learning Recommendations")
+
+
 # Clear the conversation
 def clear_chat():
     chat_box.config(state=tk.NORMAL)
@@ -277,9 +307,11 @@ title.pack(pady=12)
 # Application subtitle
 subtitle = tk.Label(
     root,
-    text="Questions, Study Guides, Quizzes, Flashcards and Summaries",
+    text="Questions, Study Guides, Quizzes, Flashcards, "
+         "Summaries and Learning Plans",
     font=("Arial", 12),
-    bg="#edf2f7"
+    bg="#edf2f7",
+    wraplength=900
 )
 
 subtitle.pack()
@@ -419,6 +451,21 @@ summary_button = tk.Button(
 summary_button.grid(row=1, column=1, padx=5, pady=5)
 
 
+# Learning Recommendations button
+recommendation_button = tk.Button(
+    button_frame,
+    text="Learning Recommendations",
+    command=generate_recommendations,
+    bg="#b83280",
+    fg="white",
+    font=("Arial", 11, "bold"),
+    padx=12,
+    pady=6
+)
+
+recommendation_button.grid(row=1, column=2, padx=5, pady=5)
+
+
 # Clear Chat button
 clear_button = tk.Button(
     button_frame,
@@ -429,7 +476,13 @@ clear_button = tk.Button(
     pady=6
 )
 
-clear_button.grid(row=1, column=2, padx=5, pady=5)
+clear_button.grid(
+    row=2,
+    column=0,
+    columnspan=3,
+    padx=5,
+    pady=5
+)
 
 
 # AI accuracy notice
