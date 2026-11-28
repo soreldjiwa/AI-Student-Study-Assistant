@@ -8,7 +8,7 @@ import ollama
 # Student: Brice Nyindie Djiwa
 # Project: AI-Powered Student Study Assistant
 # AI Model: Ollama Llama 3.2
-# Version: 1.3
+# Version: 1.4
 
 
 # Get an AI-generated response
@@ -61,6 +61,24 @@ def get_answer(question, mode):
             "Use beginner-friendly language."
         )
 
+    # Flashcard Generator
+    elif mode == "Flashcards":
+        user_prompt = (
+            f"Create exactly ten educational flashcards about {question}.\n"
+            "Follow these requirements:\n"
+            "1. Number each flashcard from 1 to 10.\n"
+            "2. Include a Front containing a question or key term.\n"
+            "3. Include a Back containing the answer or definition.\n"
+            "4. Keep each answer short and easy to remember.\n"
+            "5. Avoid duplicate questions.\n"
+            "6. Include important concepts and practical examples.\n"
+            "7. Check the technical accuracy of every definition.\n\n"
+            "Use this format:\n"
+            "Flashcard 1\n"
+            "Front: Question or key term\n"
+            "Back: Answer or definition\n"
+        )
+
     # Standard Question and Answer
     else:
         user_prompt = question
@@ -106,6 +124,7 @@ def display_answer(answer):
     ask_button.config(state=tk.NORMAL)
     guide_button.config(state=tk.NORMAL)
     quiz_button.config(state=tk.NORMAL)
+    flashcard_button.config(state=tk.NORMAL)
     clear_button.config(state=tk.NORMAL)
 
     entry.config(state=tk.NORMAL)
@@ -160,6 +179,7 @@ def submit_request(mode):
     ask_button.config(state=tk.DISABLED)
     guide_button.config(state=tk.DISABLED)
     quiz_button.config(state=tk.DISABLED)
+    flashcard_button.config(state=tk.DISABLED)
     clear_button.config(state=tk.DISABLED)
 
     worker = threading.Thread(
@@ -186,6 +206,11 @@ def generate_quiz():
     submit_request("Quiz")
 
 
+# Flashcard Generator feature
+def generate_flashcards():
+    submit_request("Flashcards")
+
+
 # Clear the conversation
 def clear_chat():
     chat_box.config(state=tk.NORMAL)
@@ -204,8 +229,8 @@ def clear_chat():
 root = tk.Tk()
 
 root.title("AI-Powered Student Study Assistant")
-root.geometry("900x650")
-root.minsize(750, 450)
+root.geometry("1000x650")
+root.minsize(900, 450)
 root.configure(bg="#edf2f7")
 
 
@@ -224,7 +249,7 @@ title.pack(pady=12)
 # Application subtitle
 subtitle = tk.Label(
     root,
-    text="Ask Questions, Generate Study Guides and Quizzes",
+    text="Ask Questions, Generate Study Guides, Quizzes and Flashcards",
     font=("Arial", 12),
     bg="#edf2f7"
 )
@@ -332,6 +357,21 @@ quiz_button = tk.Button(
 )
 
 quiz_button.pack(side=tk.LEFT, padx=5)
+
+
+# Flashcard Generator button
+flashcard_button = tk.Button(
+    button_frame,
+    text="Generate Flashcards",
+    command=generate_flashcards,
+    bg="#d97706",
+    fg="white",
+    font=("Arial", 11, "bold"),
+    padx=12,
+    pady=6
+)
+
+flashcard_button.pack(side=tk.LEFT, padx=5)
 
 
 # Clear Chat button
