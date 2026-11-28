@@ -8,15 +8,45 @@ import ollama
 # Student: Brice Nyindie Djiwa
 # Project: AI-Powered Student Study Assistant
 # AI Model: Ollama Llama 3.2
-# Version: 1.1
+# Version: 1.2
 
 
-# Get an AI-generated answer
-def get_answer(question):
+# Get an AI-generated response
+def get_answer(question, mode):
     question = question.strip()
 
     if not question:
-        return "Please enter a computer science question."
+        return "Please enter a question or study topic."
+
+    system_prompt = (
+        "You are a helpful Computer Science Study Assistant. "
+        "Explain programming, networking, databases, "
+        "cybersecurity, and artificial intelligence clearly. "
+        "Prioritize factual and technical accuracy. "
+        "Check technical definitions and protocol details. "
+        "Provide simple explanations and practical examples. "
+        "Use step-by-step explanations when appropriate. "
+        "If you are uncertain, acknowledge your uncertainty "
+        "instead of inventing information. "
+        "Encourage students to verify important information "
+        "using reliable academic sources."
+    )
+
+    # Select the appropriate prompt
+    if mode == "Study Guide":
+        user_prompt = (
+            f"Create a structured study guide about {question}.\n"
+            "Include the following sections:\n"
+            "1. Topic overview\n"
+            "2. Key concepts\n"
+            "3. Important definitions\n"
+            "4. Practical examples\n"
+            "5. Five review questions\n"
+            "6. Summary\n"
+            "Use clear and beginner-friendly language."
+        )
+    else:
+        user_prompt = question
 
     try:
         response = ollama.chat(
@@ -24,23 +54,11 @@ def get_answer(question):
             messages=[
                 {
                     "role": "system",
-                    "content": (
-                        "You are a helpful Computer Science Study Assistant. "
-                        "Explain programming, networking, databases, "
-                        "cybersecurity, and artificial intelligence clearly. "
-                        "Prioritize factual and technical accuracy. "
-                        "Check technical definitions and protocol details. "
-                        "Provide simple explanations and practical examples. "
-                        "Use step-by-step explanations when appropriate. "
-                        "If you are uncertain, acknowledge your uncertainty "
-                        "instead of inventing information. "
-                        "Encourage students to verify important information "
-                        "using reliable academic sources."
-                    )
+                    "content": system_prompt
                 },
                 {
                     "role": "user",
-                    "content": question
+                    "content": user_prompt
                 }
             ]
         )
@@ -56,7 +74,7 @@ def get_answer(question):
         )
 
 
-# Display the AI-generated answer
+# Display the AI-generated response
 def display_answer(answer):
     chat_box.config(state=tk.NORMAL)
 
@@ -73,24 +91,37 @@ def display_answer(answer):
         state=tk.NORMAL
     )
 
+    guide_button.config(
+        text="Generate Study Guide",
+        state=tk.NORMAL
+    )
+
+    clear_button.config(state=tk.NORMAL)
     entry.config(state=tk.NORMAL)
     entry.focus_set()
 
 
-# Process the question in a background thread
-def process_question(question):
-    answer = get_answer(question)
+# Process requests in a background thread
+def process_question(question, mode):
+    answer = get_answer(question, mode)
     root.after(0, display_answer, answer)
 
 
-# Handle the Ask Question button
-def ask_question():
+# Handle student requests
+def submit_request(mode):
     if ask_button["state"] == tk.DISABLED:
         return
 
     question = entry.get().strip()
 
     if not question:
+        chat_box.config(state=tk.NORMAL)
+        chat_box.insert(
+            tk.END,
+            "\nPlease enter a question or study topic.\n"
+        )
+        chat_box.see(tk.END)
+        chat_box.config(state=tk.DISABLED)
         return
 
     current_time = datetime.now().strftime("%H:%M:%S")
@@ -99,7 +130,12 @@ def ask_question():
 
     chat_box.insert(
         tk.END,
-        f"\n[{current_time}] You: {question}\n"
+        f"\n[{current_time}] {mode}: {question}\n"
+    )
+
+    chat_box.insert(
+        tk.END,
+        "Assistant is processing your request...\n"
     )
 
     chat_box.see(tk.END)
@@ -108,18 +144,27 @@ def ask_question():
     entry.delete(0, tk.END)
     entry.config(state=tk.DISABLED)
 
-    ask_button.config(
-        text="Thinking...",
-        state=tk.DISABLED
-    )
+    ask_button.config(state=tk.DISABLED)
+    guide_button.config(state=tk.DISABLED)
+    clear_button.config(state=tk.DISABLED)
 
     worker = threading.Thread(
         target=process_question,
-        args=(question,),
+        args=(question, mode),
         daemon=True
     )
 
     worker.start()
+
+
+# Handle the Ask Question button
+def ask_question():
+    submit_request("Question")
+
+
+# Handle the Study Guide button
+def generate_study_guide():
+    submit_request("Study Guide")
 
 
 # Clear the conversation
@@ -129,7 +174,8 @@ def clear_chat():
 
     chat_box.insert(
         tk.END,
-        "Welcome! Ask me a computer science question.\n"
+        "Welcome to the AI Student Study Assistant!\n"
+        "Enter a question or topic to begin.\n"
     )
 
     chat_box.config(state=tk.DISABLED)
@@ -139,14 +185,15 @@ def clear_chat():
 root = tk.Tk()
 
 root.title("AI-Powered Student Study Assistant")
-root.geometry("750x550")
+root.geometry("850x650")
+root.minsize(650, 450)
 root.configure(bg="#edf2f7")
 
 
 # Application title
 title = tk.Label(
     root,
-    text="AI Study Assistant",
+    text="AI Student Study Assistant",
     font=("Arial", 22, "bold"),
     bg="#edf2f7",
     fg="#17365d"
@@ -155,10 +202,10 @@ title = tk.Label(
 title.pack(pady=12)
 
 
-# Subtitle
+# Application subtitle
 subtitle = tk.Label(
     root,
-    text="Computer Science Learning Assistant",
+    text="Ask Questions and Generate Study Guides",
     font=("Arial", 12),
     bg="#edf2f7"
 )
@@ -183,13 +230,25 @@ chat_box.pack(
 
 chat_box.insert(
     tk.END,
-    "Welcome! Ask me a computer science question.\n"
+    "Welcome to the AI Student Study Assistant!\n"
+    "Enter a question or topic to begin.\n"
 )
 
 chat_box.config(state=tk.DISABLED)
 
 
-# Question input
+# Input label
+input_label = tk.Label(
+    root,
+    text="Enter your question or study topic:",
+    font=("Arial", 11),
+    bg="#edf2f7"
+)
+
+input_label.pack()
+
+
+# Student input
 entry = tk.Entry(
     root,
     font=("Arial", 12)
@@ -202,28 +261,70 @@ entry.pack(
 )
 
 
+# Button container
+button_frame = tk.Frame(
+    root,
+    bg="#edf2f7"
+)
+
+button_frame.pack(pady=10)
+
+
 # Ask Question button
 ask_button = tk.Button(
-    root,
+    button_frame,
     text="Ask Question",
     command=ask_question,
     bg="#1769aa",
     fg="white",
-    font=("Arial", 11, "bold")
+    font=("Arial", 11, "bold"),
+    padx=12,
+    pady=6
 )
 
-ask_button.pack(pady=5)
+ask_button.pack(side=tk.LEFT, padx=5)
+
+
+# Study Guide button
+guide_button = tk.Button(
+    button_frame,
+    text="Generate Study Guide",
+    command=generate_study_guide,
+    bg="#287a45",
+    fg="white",
+    font=("Arial", 11, "bold"),
+    padx=12,
+    pady=6
+)
+
+guide_button.pack(side=tk.LEFT, padx=5)
 
 
 # Clear Chat button
 clear_button = tk.Button(
-    root,
+    button_frame,
     text="Clear Chat",
     command=clear_chat,
-    font=("Arial", 10)
+    font=("Arial", 11),
+    padx=12,
+    pady=6
 )
 
-clear_button.pack(pady=5)
+clear_button.pack(side=tk.LEFT, padx=5)
+
+
+# AI accuracy notice
+disclaimer = tk.Label(
+    root,
+    text="AI-generated information may contain errors. "
+         "Verify important academic information.",
+    font=("Arial", 9),
+    bg="#edf2f7",
+    fg="#555555",
+    wraplength=600
+)
+
+disclaimer.pack(pady=8)
 
 
 # Allow Enter key to submit a question
